@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#060911" />
-  <title>ScooterControl BLE</title>
+  <title>ScooterControl BLE — Full</title>
   <style>
     :root {
       --bg: #060911;
-      --card: #0e1526;
-      --card-2: #131c31;
+      --card: #0d1424;
+      --card-2: #121c33;
       --border: rgba(148, 163, 184, 0.18);
       --text: #f1f5f9;
       --muted: #94a3b8;
@@ -17,6 +17,7 @@
       --yellow: #facc15;
       --ok: #22c55e;
       --warn: #f59e0b;
+      --danger: #ef4444;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
@@ -24,59 +25,84 @@
       min-height: 100dvh;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       color: var(--text);
-      background: radial-gradient(circle at top, #0f1b33 0%, var(--bg) 65%);
+      background: radial-gradient(circle at top, #11203d 0%, var(--bg) 62%);
       display: flex;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
-    .app { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; }
+    .app { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 12px; }
     .card {
       background: linear-gradient(180deg, var(--card-2), var(--card));
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 16px;
+      padding: 14px;
     }
     .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     h1 { margin: 0; font-size: 1.15rem; }
+    h2 { margin: 0 0 8px; font-size: 0.95rem; color: var(--accent); }
     .badge {
-      font-size: 0.8rem; padding: 6px 10px; border-radius: 999px;
-      background: rgba(148, 163, 184, 0.14); color: var(--muted);
+      font-size: 0.78rem; padding: 5px 10px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14); color: var(--muted); white-space: nowrap;
     }
-    .badge.ok { color: var(--ok); background: rgba(34, 197, 94, 0.15); }
-    .badge.sim { color: var(--accent); background: rgba(34, 211, 238, 0.15); }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .badge.ok { color: var(--ok); background: rgba(34, 197, 94, 0.16); }
+    .badge.sim { color: var(--accent); background: rgba(34, 211, 238, 0.16); }
+    .badge.lock { color: var(--warn); background: rgba(245, 158, 11, 0.16); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     button {
       flex: 1 1 auto;
       border: 1px solid var(--border);
       background: #17223b;
       color: var(--text);
-      padding: 12px 14px;
+      padding: 11px 12px;
       border-radius: 12px;
       font-weight: 600;
+      font-size: 0.88rem;
       cursor: pointer;
     }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     button.primary { background: #0891b2; border-color: #22d3ee; }
+    button.danger { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: #fecaca; }
     button.active { outline: 2px solid var(--yellow); color: var(--yellow); }
-    .dash { display: grid; grid-template-columns: 1fr 92px; gap: 14px; align-items: stretch; }
-    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat { background: rgba(6, 9, 17, 0.55); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
-    .label { font-size: 0.75rem; color: var(--muted); }
-    .val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    button.on { outline: 2px solid var(--accent); color: var(--accent); }
+    .dash { display: grid; grid-template-columns: 1fr 88px; gap: 12px; align-items: stretch; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat { background: rgba(6, 9, 17, 0.58); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; }
+    .label { font-size: 0.74rem; color: var(--muted); }
+    .val { font-size: 1.35rem; font-weight: 700; margin-top: 3px; }
     .bar-wrap {
       background: rgba(6, 9, 17, 0.65); border: 1px solid var(--border); border-radius: 14px;
-      padding: 10px; display: flex; flex-direction: column-reverse; gap: 5px;
+      padding: 9px; display: flex; flex-direction: column-reverse; gap: 5px;
     }
-    .seg { flex: 1; border-radius: 4px; background: rgba(148, 163, 184, 0.14); transition: background 0.12s; }
+    .seg { flex: 1; border-radius: 4px; background: rgba(148, 163, 184, 0.14); transition: background 0.1s; }
     .seg.on { background: linear-gradient(90deg, #06b6d4, #22d3ee); }
     .seg.on.hi { background: linear-gradient(90deg, #f59e0b, #facc15); }
-    input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 10px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 8px; }
+    input, select {
+      width: 100%;
+      background: #070c17;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--accent);
+      list-style: none;
+    }
     .log {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem; color: var(--muted); max-height: 110px; overflow: auto;
-      background: rgba(6, 9, 17, 0.6); border-radius: 12px; padding: 10px;
+      font-size: 0.76rem; color: var(--muted); max-height: 145px; overflow: auto;
+      background: rgba(6, 9, 17, 0.65); border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+      white-space: pre-wrap; word-break: break-word;
     }
     @keyframes blink { 50% { opacity: 0.2; } }
-    .blink { animation: blink 0.7s infinite; }
+    .blink { animation: blink var(--blink-speed, 0.7s) infinite; }
   </style>
 </head>
 <body>
@@ -88,7 +114,12 @@
       </div>
       <div class="row">
         <button id="btnBle" class="primary">BLE csatlakozás</button>
+        <button id="btnDisconnect" disabled>Bontás</button>
         <button id="btnSim">Szimulátor</button>
+      </div>
+      <div class="row">
+        <button id="btnLock" class="active">Gázkar zár: BE</button>
+        <button id="btnStop" class="danger">VÉSZLEÁLLÍTÁS (0%)</button>
       </div>
     </section>
 
@@ -96,16 +127,16 @@
       <div class="stats">
         <div class="stat"><div class="label">Sebesség</div><div id="speedVal" class="val">0 km/h</div></div>
         <div class="stat"><div class="label">Gázkar</div><div id="thrVal" class="val">0%</div></div>
-        <div class="stat"><div class="label">Feszültség</div><div id="voltVal" class="val">60.0 V</div></div>
-        <div class="stat"><div class="label">Állapot</div><div id="sigVal" class="val">OFF</div></div>
+        <div class="stat"><div class="label">Feszültség</div><div id="voltVal" class="val">67.2 V</div></div>
+        <div class="stat"><div class="label">Index / Állapot</div><div id="sigVal" class="val">OFF</div></div>
       </div>
       <div id="bar" class="bar-wrap" aria-label="10 szegmenses gázkar sáv"></div>
     </section>
 
     <section class="card">
       <div class="top">
-        <span class="label">Gázkar szimuláció / teszt</span>
-        <span id="thrLabel" class="badge">0%</span>
+        <span class="label">Gázkar teszt / vezérlés</span>
+        <span id="thrLabel" class="badge lock">Zárolva</span>
       </div>
       <input id="throttle" type="range" min="0" max="100" value="0" />
       <div class="row">
@@ -113,16 +144,125 @@
         <button id="btnHazard">⚠ Vészvillogó</button>
         <button id="btnRight">Jobb index ▶</button>
       </div>
+      <div class="row">
+        <button id="btnLight">💡 Világítás</button>
+        <button id="btnGear">⚡ Gear: L3</button>
+        <button id="btnCruise"> cruise: OFF</button>
+      </div>
     </section>
 
     <section class="card">
-      <div class="label" style="margin-bottom:6px;">Napló</div>
+      <details id="settingsPanel" open>
+        <summary>Beállítások &amp; Profilok</summary>
+        <div class="grid-2">
+          <div>
+            <div class="label">Roller profil</div>
+            <select id="profileSelect">
+              <option value="joyor_t10">Joyor T10 (60V 2000W)</option>
+              <option value="g2_master">KuKirin G2 Master (52V Dual)</option>
+              <option value="custom">Egyéni 60V</option>
+            </select>
+          </div>
+          <div>
+            <div class="label">Parancsformátum</div>
+            <select id="cmdFormat">
+              <option value="text">Szöveg (THR:50 / SIG:left)</option>
+              <option value="json">JSON ({t:50,s:"left"})</option>
+              <option value="hex">HEX (AA 01 32 55)</option>
+            </select>
+          </div>
+          <div>
+            <div class="label">Max feszültség (V)</div>
+            <input id="maxVolt" type="number" step="0.1" value="67.2" />
+          </div>
+          <div>
+            <div class="label">Max sebesség (km/h)</div>
+            <input id="maxSpeed" type="number" step="1" value="65" />
+          </div>
+          <div>
+            <div class="label">Villogási ütem (ms)</div>
+            <input id="blinkMs" type="number" step="50" value="700" />
+          </div>
+          <div>
+            <div class="label">Auto-reconnect</div>
+            <select id="autoReconnect">
+              <option value="on">Bekapcsolva</option>
+              <option value="off">Kikapcsolva</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="label">Service UUID</div>
+            <input id="svcUuid" value="6e400001-b5a3-f393-e0a9-e50e24dcca9e" />
+          </div>
+          <div>
+            <div class="label">TX Characteristic UUID</div>
+            <input id="txUuid" value="6e400002-b5a3-f393-e0a9-e50e24dcca9e" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="label">RX Notify UUID (opcionális)</div>
+            <input id="rxUuid" value="6e400003-b5a3-f393-e0a9-e50e24dcca9e" />
+          </div>
+          <div>
+            <div class="label">Nyers parancs küldése</div>
+            <div class="row" style="margin-top:0;">
+              <input id="rawCmd" placeholder="pl. PING vagy 0102" />
+              <button id="btnSendRaw" style="flex:0 0 auto;">Küld</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btnSaveCfg">Mentés (localStorage)</button>
+          <button id="btnResetCfg">Alaphelyzet</button>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <div class="top" style="margin-bottom:6px;">
+        <span class="label">Napló</span>
+        <div class="row" style="margin-top:0;">
+          <button id="btnExportLog" style="padding:6px 10px;font-size:0.76rem;">Export .txt</button>
+          <button id="btnClearLog" style="padding:6px 10px;font-size:0.76rem;">Törlés</button>
+        </div>
+      </div>
       <div id="log" class="log">Kész. Válassz BLE vagy Szimulátor módot.</div>
     </section>
   </main>
 
   <script>
-    const state = { throttle: 0, mode: "off", sim: false, bleDevice: null, bleChar: null };
+    const STORAGE_KEY = "scooter_control_full_v1";
+    const gears = ["L1", "L2", "L3", "TURBO"];
+    const defaults = {
+      profile: "joyor_t10",
+      cmdFormat: "text",
+      maxVolt: 67.2,
+      maxSpeed: 65,
+      blinkMs: 700,
+      autoReconnect: "on",
+      svcUuid: "6e400001-b5a3-f393-e0a9-e50e24dcca9e",
+      txUuid: "6e400002-b5a3-f393-e0a9-e50e24dcca9e",
+      rxUuid: "6e400003-b5a3-f393-e0a9-e50e24dcca9e"
+    };
+
+    const state = {
+      cfg: { ...defaults },
+      throttle: 0,
+      mode: "off",
+      light: false,
+      gearIdx: 2,
+      cruise: false,
+      locked: true,
+      sim: false,
+      manualDisconnect: false,
+      bleDevice: null,
+      bleTx: null,
+      bleRx: null
+    };
+
     const bar = document.getElementById("bar");
     const segs = [];
     for (let i = 0; i < 10; i++) {
@@ -135,8 +275,79 @@
     const logEl = document.getElementById("log");
     const log = (msg) => {
       const t = new Date().toLocaleTimeString("hu-HU", { hour12: false });
-      logEl.innerHTML = `[${t}] ${msg}<br>` + logEl.innerHTML;
+      logEl.textContent = `[${t}] ${msg}\n` + logEl.textContent;
     };
+
+    function loadCfg() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state.cfg = { ...defaults, ...JSON.parse(raw) };
+      } catch (_) {}
+      applyCfgToInputs();
+    }
+
+    function applyCfgToInputs() {
+      profileSelect.value = state.cfg.profile;
+      cmdFormat.value = state.cfg.cmdFormat;
+      maxVolt.value = state.cfg.maxVolt;
+      maxSpeed.value = state.cfg.maxSpeed;
+      blinkMs.value = state.cfg.blinkMs;
+      autoReconnect.value = state.cfg.autoReconnect;
+      svcUuid.value = state.cfg.svcUuid;
+      txUuid.value = state.cfg.txUuid;
+      rxUuid.value = state.cfg.rxUuid;
+      document.documentElement.style.setProperty("--blink-speed", `${Math.max(150, Number(state.cfg.blinkMs) || 700)}ms`);
+    }
+
+    function readCfgFromInputs() {
+      state.cfg = {
+        profile: profileSelect.value,
+        cmdFormat: cmdFormat.value,
+        maxVolt: Number(maxVolt.value) || 67.2,
+        maxSpeed: Number(maxSpeed.value) || 65,
+        blinkMs: Number(blinkMs.value) || 700,
+        autoReconnect: autoReconnect.value,
+        svcUuid: svcUuid.value.trim(),
+        txUuid: txUuid.value.trim(),
+        rxUuid: rxUuid.value.trim()
+      };
+      document.documentElement.style.setProperty("--blink-speed", `${Math.max(150, state.cfg.blinkMs)}ms`);
+    }
+
+    function hexToBytes(hex) {
+      const clean = hex.replace(/[^0-9a-fA-F]/g, "");
+      if (clean.length < 2 || clean.length % 2 !== 0) return null;
+      const out = new Uint8Array(clean.length / 2);
+      for (let i = 0; i < out.length; i++) out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+      return out;
+    }
+
+    function formatPayload(type, value) {
+      const fmt = state.cfg.cmdFormat;
+      if (type === "raw") {
+        if (fmt === "hex") return hexToBytes(value) || new TextEncoder().encode(value);
+        return new TextEncoder().encode(value);
+      }
+      if (fmt === "json") {
+        return new TextEncoder().encode(JSON.stringify({ type, value, gear: gears[state.gearIdx], light: state.light, cruise: state.cruise }));
+      }
+      if (fmt === "hex") {
+        const v = Math.max(0, Math.min(255, Number(value) || 0));
+        const map = { THR: 0x01, SIG: 0x02, LGT: 0x03, GEAR: 0x04, CRS: 0x05 };
+        return new Uint8Array([0xAA, map[type] || 0x00, v, 0x55]);
+      }
+      return new TextEncoder().encode(`${type}:${value}`);
+    }
+
+    async function sendPacket(type, value, rawText = "") {
+      if (!state.bleTx) return;
+      try {
+        const bytes = type === "raw" ? formatPayload("raw", rawText) : formatPayload(type, value);
+        await state.bleTx.writeValue(bytes);
+      } catch (e) {
+        log(`BLE írás hiba: ${e.message}`);
+      }
+    }
 
     function render() {
       const t = state.throttle;
@@ -145,92 +356,216 @@
         s.classList.toggle("on", idx < activeSegs);
         s.classList.toggle("hi", idx >= 7 && idx < activeSegs);
       });
-      document.getElementById("thrVal").textContent = `${t}%`;
-      document.getElementById("thrLabel").textContent = `${t}%`;
-      document.getElementById("speedVal").textContent = `${Math.round((t / 100) * 65)} km/h`;
-      const sag = (67.2 - (t / 100) * 7.2).toFixed(1);
-      document.getElementById("voltVal").textContent = `${sag} V`;
 
-      const sigEl = document.getElementById("sigVal");
-      sigEl.textContent = state.mode.toUpperCase();
-      sigEl.classList.toggle("blink", state.mode !== "off");
+      const gearFactor = [0.45, 0.7, 1.0, 1.12][state.gearIdx] || 1;
+      const speed = Math.round((t / 100) * state.cfg.maxSpeed * gearFactor);
+      const sag = (state.cfg.maxVolt - (t / 100) * 7.2).toFixed(1);
 
-      document.getElementById("btnLeft").classList.toggle("active", state.mode === "left");
-      document.getElementById("btnRight").classList.toggle("active", state.mode === "right");
-      document.getElementById("btnHazard").classList.toggle("active", state.mode === "hazard");
+      thrVal.textContent = `${t}%`;
+      speedVal.textContent = `${speed} km/h`;
+      voltVal.textContent = `${sag} V`;
 
-      const badge = document.getElementById("statusBadge");
-      if (state.bleChar) {
-        badge.textContent = "BLE aktív";
-        badge.className = "badge ok";
+      sigVal.textContent = state.mode.toUpperCase();
+      sigVal.classList.toggle("blink", state.mode !== "off");
+
+      btnLeft.classList.toggle("active", state.mode === "left");
+      btnRight.classList.toggle("active", state.mode === "right");
+      btnHazard.classList.toggle("active", state.mode === "hazard");
+      btnLight.classList.toggle("on", state.light);
+      btnCruise.classList.toggle("on", state.cruise);
+      btnGear.textContent = `⚡ Gear: ${gears[state.gearIdx]}`;
+      btnCruise.textContent = `Cruise: ${state.cruise ? "ON" : "OFF"}`;
+
+      btnLock.textContent = `Gázkar zár: ${state.locked ? "BE" : "KI"}`;
+      btnLock.classList.toggle("active", state.locked);
+      thrLabel.textContent = state.locked ? "Zárolva" : `${t}%`;
+      thrLabel.className = `badge ${state.locked ? "lock" : "sim"}`;
+
+      btnDisconnect.disabled = !state.bleDevice;
+
+      if (state.bleTx) {
+        statusBadge.textContent = "BLE aktív";
+        statusBadge.className = "badge ok";
       } else if (state.sim) {
-        badge.textContent = "Szimulátor";
-        badge.className = "badge sim";
+        statusBadge.textContent = "Szimulátor";
+        statusBadge.className = "badge sim";
       } else {
-        badge.textContent = "Szétkapcsolva";
-        badge.className = "badge";
+        statusBadge.textContent = "Szétkapcsolva";
+        statusBadge.className = "badge";
       }
     }
 
-    async function sendCmd(cmd) {
-      if (!state.bleChar) return;
-      try {
-        await state.bleChar.writeValue(new TextEncoder().encode(cmd));
-      } catch (e) {
-        log(`BLE írás hiba: ${e.message}`);
-      }
+    function emergencyStop() {
+      state.throttle = 0;
+      state.cruise = false;
+      throttle.value = 0;
+      log("VÉSZLEÁLLÍTÁS -> THR:0");
+      sendPacket("THR", 0);
+      render();
     }
 
     function toggleMode(m) {
       state.mode = state.mode === m ? "off" : m;
-      log(`Index mód: ${state.mode}`);
-      sendCmd(`SIG:${state.mode}`);
+      const code = state.mode === "off" ? 0 : state.mode === "left" ? 1 : state.mode === "right" ? 2 : 3;
+      log(`Index: ${state.mode}`);
+      sendPacket("SIG", state.cfg.cmdFormat === "hex" ? code : state.mode);
       render();
     }
 
-    document.getElementById("throttle").addEventListener("input", (e) => {
+    throttle.addEventListener("input", (e) => {
+      if (state.locked) {
+        e.target.value = 0;
+        state.throttle = 0;
+        log("Gázkar zárolva — oldd fel a zárat teszteléshez.");
+        render();
+        return;
+      }
       state.throttle = Number(e.target.value);
-      sendCmd(`THR:${state.throttle}`);
+      sendPacket("THR", state.throttle);
       render();
     });
 
-    document.getElementById("btnLeft").onclick = () => toggleMode("left");
-    document.getElementById("btnRight").onclick = () => toggleMode("right");
-    document.getElementById("btnHazard").onclick = () => toggleMode("hazard");
+    btnLock.onclick = () => {
+      state.locked = !state.locked;
+      if (state.locked) emergencyStop();
+      render();
+    };
+    btnStop.onclick = emergencyStop;
+    btnLeft.onclick = () => toggleMode("left");
+    btnRight.onclick = () => toggleMode("right");
+    btnHazard.onclick = () => toggleMode("hazard");
 
-    document.getElementById("btnSim").onclick = () => {
-      state.sim = !state.sim;
-      log(state.sim ? "Szimulátor mód bekapcsolva." : "Szimulátor mód kikapcsolva.");
+    btnLight.onclick = () => {
+      state.light = !state.light;
+      log(`Világítás: ${state.light ? "BE" : "KI"}`);
+      sendPacket("LGT", state.light ? 1 : 0);
+      render();
+    };
+    btnGear.onclick = () => {
+      state.gearIdx = (state.gearIdx + 1) % gears.length;
+      log(`Fokozat: ${gears[state.gearIdx]}`);
+      sendPacket("GEAR", state.gearIdx + 1);
+      render();
+    };
+    btnCruise.onclick = () => {
+      state.cruise = !state.cruise;
+      log(`Tempomat: ${state.cruise ? "BE" : "KI"}`);
+      sendPacket("CRS", state.cruise ? 1 : 0);
       render();
     };
 
-    document.getElementById("btnBle").onclick = async () => {
+    btnSim.onclick = () => {
+      state.sim = !state.sim;
+      log(state.sim ? "Szimulátor mód BE." : "Szimulátor mód KI.");
+      render();
+    };
+
+    profileSelect.onchange = () => {
+      if (profileSelect.value === "joyor_t10") {
+        maxVolt.value = 67.2; maxSpeed.value = 65;
+      } else if (profileSelect.value === "g2_master") {
+        maxVolt.value = 58.8; maxSpeed.value = 70;
+      }
+      readCfgFromInputs();
+      render();
+    };
+
+    btnSaveCfg.onclick = () => {
+      readCfgFromInputs();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.cfg));
+      log("Beállítások elmentve.");
+      render();
+    };
+
+    btnResetCfg.onclick = () => {
+      state.cfg = { ...defaults };
+      localStorage.removeItem(STORAGE_KEY);
+      applyCfgToInputs();
+      log("Alapbeállítások visszaállítva.");
+      render();
+    };
+
+    btnSendRaw.onclick = async () => {
+      const txt = rawCmd.value.trim();
+      if (!txt) return;
+      log(`Kézi küldés: ${txt}`);
+      await sendPacket("raw", 0, txt);
+    };
+
+    btnClearLog.onclick = () => { logEl.textContent = ""; };
+    btnExportLog.onclick = () => {
+      const blob = new Blob([logEl.textContent], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "scootercontrol-log.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    async function connectBle() {
+      readCfgFromInputs();
       if (!navigator.bluetooth) {
-        log("Web Bluetooth nem elérhető ebben a nézetben (Bluefy-ban nyisd meg).");
+        log("Web Bluetooth nem elérhető (Bluefy-ban nyisd meg).");
         return;
       }
       try {
+        state.manualDisconnect = false;
         log("BLE eszköz keresése...");
+        const optionalServices = [state.cfg.svcUuid].filter(Boolean);
         const device = await navigator.bluetooth.requestDevice({
           acceptAllDevices: true,
-          optionalServices: ["6e400001-b5a3-f393-e0a9-e50e24dcca9e"]
+          optionalServices
         });
-        const server = await device.gatt.connect();
-        const service = await server.getPrimaryService("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
-        state.bleChar = await service.getCharacteristic("6e400002-b5a3-f393-e0a9-e50e24dcca9e");
         state.bleDevice = device;
-        device.addEventListener("gattserverdisconnected", () => {
-          state.bleChar = null;
+        device.addEventListener("gattserverdisconnected", async () => {
+          state.bleTx = null;
+          state.bleRx = null;
+          emergencyStop();
           log("BLE kapcsolat bontva.");
           render();
+          if (!state.manualDisconnect && state.cfg.autoReconnect === "on") {
+            log("Automatikus újracsatlakozás 2 mp múlva...");
+            setTimeout(async () => {
+              try {
+                const srv = await device.gatt.connect();
+                const svc = await srv.getPrimaryService(state.cfg.svcUuid);
+                state.bleTx = await svc.getCharacteristic(state.cfg.txUuid);
+                log("Újracsatlakozva.");
+                render();
+              } catch (_) {}
+            }, 2000);
+          }
         });
+
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService(state.cfg.svcUuid);
+        state.bleTx = await service.getCharacteristic(state.cfg.txUuid);
+        if (state.cfg.rxUuid) {
+          try {
+            state.bleRx = await service.getCharacteristic(state.cfg.rxUuid);
+            await state.bleRx.startNotifications();
+            state.bleRx.addEventListener("characteristicvaluechanged", (ev) => {
+              const txt = new TextDecoder().decode(ev.target.value);
+              log(`RX: ${txt}`);
+            });
+          } catch (_) {}
+        }
         log(`Csatlakozva: ${device.name || "Névtelen eszköz"}`);
         render();
       } catch (e) {
         log(`BLE hiba: ${e.message}`);
+        render();
       }
+    }
+
+    btnBle.onclick = connectBle;
+    btnDisconnect.onclick = () => {
+      state.manualDisconnect = true;
+      if (state.bleDevice && state.bleDevice.gatt.connected) state.bleDevice.gatt.disconnect();
     };
 
+    loadCfg();
     render();
   </script>
 </body>
