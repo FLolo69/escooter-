@@ -4,386 +4,234 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#060911" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>ScooterControl BLE</title>
   <style>
     :root {
       --bg: #060911;
       --card: #0e1526;
       --card-2: #131c31;
-      --border: rgba(148, 163, 184, 0.16);
+      --border: rgba(148, 163, 184, 0.18);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #22d3ee;
-      --accent-2: #38bdf8;
       --yellow: #facc15;
-      --yellow-glow: rgba(250, 204, 21, 0.45);
       --ok: #22c55e;
       --warn: #f59e0b;
-      --danger: #ef4444;
-      --bar-off: rgba(148, 163, 184, 0.22);
     }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
       margin: 0;
-      padding: 0;
-      background: radial-gradient(circle at top, #0f1b33 0%, var(--bg) 55%);
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 12px 12px 84px;
-    }
-
-    /* Header */
-    .header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .brand-row {
+      background: radial-gradient(circle at top, #0f1b33 0%, var(--bg) 65%);
       display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
+      justify-content: center;
+      padding: 16px;
     }
-
-    .logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #0284c7, #22d3ee);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 18px;
-      color: #04101c;
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.15;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .model-select {
-      width: 100%;
-      background: var(--card-2);
-      color: var(--text);
+    .app { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: linear-gradient(180deg, var(--card-2), var(--card));
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 13px;
-      margin-bottom: 8px;
-      outline: none;
+      border-radius: 18px;
+      padding: 16px;
     }
-
-    .conn-row {
-      display: grid;
-      grid-template-columns: 1fr 1.25fr;
-      gap: 8px;
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    h1 { margin: 0; font-size: 1.15rem; }
+    .badge {
+      font-size: 0.8rem; padding: 6px 10px; border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14); color: var(--muted);
     }
-
-    .btn {
+    .badge.ok { color: var(--ok); background: rgba(34, 197, 94, 0.15); }
+    .badge.sim { color: var(--accent); background: rgba(34, 211, 238, 0.15); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    button {
+      flex: 1 1 auto;
       border: 1px solid var(--border);
-      background: var(--card-2);
+      background: #17223b;
       color: var(--text);
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
       font-weight: 600;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    button.primary { background: #0891b2; border-color: #22d3ee; }
+    button.active { outline: 2px solid var(--yellow); color: var(--yellow); }
+    .dash { display: grid; grid-template-columns: 1fr 92px; gap: 14px; align-items: stretch; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat { background: rgba(6, 9, 17, 0.55); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
+    .label { font-size: 0.75rem; color: var(--muted); }
+    .val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
+    .bar-wrap {
+      background: rgba(6, 9, 17, 0.65); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px; display: flex; flex-direction: column-reverse; gap: 5px;
+    }
+    .seg { flex: 1; border-radius: 4px; background: rgba(148, 163, 184, 0.14); transition: background 0.12s; }
+    .seg.on { background: linear-gradient(90deg, #06b6d4, #22d3ee); }
+    .seg.on.hi { background: linear-gradient(90deg, #f59e0b, #facc15); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); margin-top: 10px; }
+    .log {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem; color: var(--muted); max-height: 110px; overflow: auto;
+      background: rgba(6, 9, 17, 0.6); border-radius: 12px; padding: 10px;
+    }
+    @keyframes blink { 50% { opacity: 0.2; } }
+    .blink { animation: blink 0.7s infinite; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="card">
+      <div class="top">
+        <h1>ScooterControl BLE</h1>
+        <span id="statusBadge" class="badge">Szétkapcsolva</span>
+      </div>
+      <div class="row">
+        <button id="btnBle" class="primary">BLE csatlakozás</button>
+        <button id="btnSim">Szimulátor</button>
+      </div>
+    </section>
+
+    <section class="card dash">
+      <div class="stats">
+        <div class="stat"><div class="label">Sebesség</div><div id="speedVal" class="val">0 km/h</div></div>
+        <div class="stat"><div class="label">Gázkar</div><div id="thrVal" class="val">0%</div></div>
+        <div class="stat"><div class="label">Feszültség</div><div id="voltVal" class="val">60.0 V</div></div>
+        <div class="stat"><div class="label">Állapot</div><div id="sigVal" class="val">OFF</div></div>
+      </div>
+      <div id="bar" class="bar-wrap" aria-label="10 szegmenses gázkar sáv"></div>
+    </section>
+
+    <section class="card">
+      <div class="top">
+        <span class="label">Gázkar szimuláció / teszt</span>
+        <span id="thrLabel" class="badge">0%</span>
+      </div>
+      <input id="throttle" type="range" min="0" max="100" value="0" />
+      <div class="row">
+        <button id="btnLeft">◀ Bal index</button>
+        <button id="btnHazard">⚠ Vészvillogó</button>
+        <button id="btnRight">Jobb index ▶</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="label" style="margin-bottom:6px;">Napló</div>
+      <div id="log" class="log">Kész. Válassz BLE vagy Szimulátor módot.</div>
+    </section>
+  </main>
+
+  <script>
+    const state = { throttle: 0, mode: "off", sim: false, bleDevice: null, bleChar: null };
+    const bar = document.getElementById("bar");
+    const segs = [];
+    for (let i = 0; i < 10; i++) {
+      const d = document.createElement("div");
+      d.className = "seg";
+      bar.appendChild(d);
+      segs.push(d);
     }
 
-    .btn:active { transform: scale(0.98); }
-    .btn.primary {
-      background: linear-gradient(135deg, #0891b2, #22d3ee);
-      color: #04131d;
-      border-color: transparent;
-      font-weight: 700;
-    }
-    .btn.ok-state {
-      background: rgba(34, 197, 94, 0.16);
-      border-color: rgba(34, 197, 94, 0.45);
-      color: #86efac;
-    }
-    .btn.danger-state {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: rgba(239, 68, 68, 0.5);
-      color: #fca5a5;
-    }
+    const logEl = document.getElementById("log");
+    const log = (msg) => {
+      const t = new Date().toLocaleTimeString("hu-HU", { hour12: false });
+      logEl.innerHTML = `[${t}] ${msg}<br>` + logEl.innerHTML;
+    };
 
-    /* Tabs */
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    function render() {
+      const t = state.throttle;
+      const activeSegs = Math.round((t / 100) * 10);
+      segs.forEach((s, idx) => {
+        s.classList.toggle("on", idx < activeSegs);
+        s.classList.toggle("hi", idx >= 7 && idx < activeSegs);
+      });
+      document.getElementById("thrVal").textContent = `${t}%`;
+      document.getElementById("thrLabel").textContent = `${t}%`;
+      document.getElementById("speedVal").textContent = `${Math.round((t / 100) * 65)} km/h`;
+      const sag = (67.2 - (t / 100) * 7.2).toFixed(1);
+      document.getElementById("voltVal").textContent = `${sag} V`;
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
+      const sigEl = document.getElementById("sigVal");
+      sigEl.textContent = state.mode.toUpperCase();
+      sigEl.classList.toggle("blink", state.mode !== "off");
 
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
+      document.getElementById("btnLeft").classList.toggle("active", state.mode === "left");
+      document.getElementById("btnRight").classList.toggle("active", state.mode === "right");
+      document.getElementById("btnHazard").classList.toggle("active", state.mode === "hazard");
 
-    .pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+      const badge = document.getElementById("statusBadge");
+      if (state.bleChar) {
+        badge.textContent = "BLE aktív";
+        badge.className = "badge ok";
+      } else if (state.sim) {
+        badge.textContent = "Szimulátor";
+        badge.className = "badge sim";
+      } else {
+        badge.textContent = "Szétkapcsolva";
+        badge.className = "badge";
+      }
     }
 
-    .pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      cursor: pointer;
+    async function sendCmd(cmd) {
+      if (!state.bleChar) return;
+      try {
+        await state.bleChar.writeValue(new TextEncoder().encode(cmd));
+      } catch (e) {
+        log(`BLE írás hiba: ${e.message}`);
+      }
     }
 
-    .pill.mode { color: #f87171; border-color: rgba(248, 113, 113, 0.35); background: rgba(239, 68, 68, 0.12); }
-    .pill.drive { color: #67e8f9; border-color: rgba(34, 211, 238, 0.35); background: rgba(34, 211, 238, 0.12); }
-
-    .status-dot {
-      font-size: 11px;
-      color: #4ade80;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-    }
-    .status-dot::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: currentColor;
+    function toggleMode(m) {
+      state.mode = state.mode === m ? "off" : m;
+      log(`Index mód: ${state.mode}`);
+      sendCmd(`SIG:${state.mode}`);
+      render();
     }
 
-    /* Main Speed + 10-bar Throttle side by side */
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1fr 62px;
-      gap: 10px;
-      align-items: center;
-    }
+    document.getElementById("throttle").addEventListener("input", (e) => {
+      state.throttle = Number(e.target.value);
+      sendCmd(`THR:${state.throttle}`);
+      render();
+    });
 
-    .gauge-box {
-      position: relative;
-      height: 172px;
-      display: grid;
-      place-items: center;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 8px;
-    }
+    document.getElementById("btnLeft").onclick = () => toggleMode("left");
+    document.getElementById("btnRight").onclick = () => toggleMode("right");
+    document.getElementById("btnHazard").onclick = () => toggleMode("hazard");
 
-    .gauge-svg {
-      width: 156px;
-      height: 156px;
-      overflow: visible;
-    }
+    document.getElementById("btnSim").onclick = () => {
+      state.sim = !state.sim;
+      log(state.sim ? "Szimulátor mód bekapcsolva." : "Szimulátor mód kikapcsolva.");
+      render();
+    };
 
-    .gauge-center {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
+    document.getElementById("btnBle").onclick = async () => {
+      if (!navigator.bluetooth) {
+        log("Web Bluetooth nem elérhető ebben a nézetben (Bluefy-ban nyisd meg).");
+        return;
+      }
+      try {
+        log("BLE eszköz keresése...");
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: ["6e400001-b5a3-f393-e0a9-e50e24dcca9e"]
+        });
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
+        state.bleChar = await service.getCharacteristic("6e400002-b5a3-f393-e0a9-e50e24dcca9e");
+        state.bleDevice = device;
+        device.addEventListener("gattserverdisconnected", () => {
+          state.bleChar = null;
+          log("BLE kapcsolat bontva.");
+          render();
+        });
+        log(`Csatlakozva: ${device.name || "Névtelen eszköz"}`);
+        render();
+      } catch (e) {
+        log(`BLE hiba: ${e.message}`);
+      }
+    };
 
-    .speed-val {
-      font-size: 42px;
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: -1px;
-    }
-
-    .speed-unit {
-      font-size: 10px;
-      letter-spacing: 1.5px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .limit-badge {
-      margin-top: 6px;
-      font-size: 10px;
-      color: #cbd5e1;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border);
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    /* 10-row vertical throttle bar */
-    .throttle-col {
-      height: 172px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 8px 6px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .throttle-bars {
-      width: 100%;
-      flex: 1;
-      display: flex;
-      flex-direction: column-reverse;
-      gap: 3px;
-      margin-bottom: 5px;
-    }
-
-    .t-bar {
-      width: 100%;
-      flex: 1;
-      border-radius: 3px;
-      background: var(--bar-off);
-      transition: background 0.08s ease, box-shadow 0.08s ease;
-    }
-
-    .t-bar.on {
-      background: var(--yellow);
-      box-shadow: 0 0 8px var(--yellow-glow);
-    }
-
-    .throttle-pct {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-    }
-
-    .throttle-pct.active { color: var(--yellow); }
-
-    .odo-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 8px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Compact U / W / DDM-SDM row */
-    .metrics-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .metric-mini {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 9px 8px;
-      text-align: center;
-      cursor: default;
-    }
-
-    .metric-mini.clickable { cursor: pointer; }
-    .metric-mini.clickable:active { transform: scale(0.98); }
-
-    .m-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-      letter-spacing: 0.6px;
-    }
-
-    .m-val {
-      font-size: 15px;
-      font-weight: 800;
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .m-sub {
-      font-size: 10px;
-      color: var(--muted);
-      margin-top: 1px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Quick controls */
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .section-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      color: var(--muted);
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    /* Lighting & Dualtron flash */
-    .flash-preview {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .lamp-box {
-      flex: 1;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-
-    .lamp-box.lit {
-      background: rgba(250, 204
+    render();
+  </script>
+</body>
+</html>
